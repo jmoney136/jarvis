@@ -19,6 +19,16 @@ INTENT_PATTERNS: list[tuple[str, re.Pattern[str], dict[str, Any] | None]] = [
     ("list_notes", re.compile(r"\b(list|show) notes\b", re.I), {}),
     ("list_reminders", re.compile(r"\b(list|show) reminders\b", re.I), {}),
     ("clipboard_get", re.compile(r"\b(what(?:'s| is) on (?:the )?clipboard|read clipboard)\b", re.I), {}),
+    ("help", re.compile(r"\b(help|what can you do|what commands|available commands)\b", re.I), {}),
+    ("list_commands", re.compile(r"\b(list commands|list tools|show tools)\b", re.I), {}),
+    ("list_apps", re.compile(r"\b(list apps|running apps|what apps are running)\b", re.I), {}),
+    ("get_network_info", re.compile(r"\b(network (?:info|status)|wifi|internet|connection)\b", re.I), {}),
+    ("toggle_wifi", re.compile(r"\b(toggle wifi|turn (?:on|off) wifi|wifi (?:on|off))\b", re.I), {}),
+    ("toggle_dnd", re.compile(r"\b(do not disturb|toggle dnd|enable focus)\b", re.I), {}),
+    ("toggle_bluetooth", re.compile(r"\b(toggle bluetooth|turn (?:on|off) bluetooth)\b", re.I), {}),
+    ("sleep_mac", re.compile(r"\b(sleep|put mac to sleep|sleep mac)\b", re.I), {}),
+    ("next_track", re.compile(r"\b(next (?:song|track)|skip)\b", re.I), {}),
+    ("previous_track", re.compile(r"\b(previous (?:song|track)|back|last track)\b", re.I), {}),
 ]
 
 
@@ -47,9 +57,15 @@ class Agent:
         m = re.search(r"\b(?:open|show) (?:folder |file )?(?P<path>~?/[\w./ -]+)", text)
         if m:
             return "open_path", {"path": m.group("path")}
+        m = re.search(r"\b(?:close|quit) (?:app |application )?(?P<name>.+)", text, re.I)
+        if m:
+            return "close_app", {"name": m.group("name").strip(" .")}
         m = re.search(r"\b(?:set )?(?:the )?volume (?:to )?(\d{1,3})", low)
         if m:
             return "set_volume", {"percent": int(m.group(1))}
+        m = re.search(r"\b(?:set )?(?:the )?brightness (?:to )?(\d{1,3})", low)
+        if m:
+            return "set_brightness", {"level": int(m.group(1))}
         m = re.search(r"\bremember (?:that )?(?P<fact>.+)", text, re.I)
         if m:
             return "remember", {"fact": m.group("fact")}
@@ -59,6 +75,13 @@ class Agent:
         m = re.search(r"\bremind me (?:to )?(?P<text>.+?)(?: (?P<when>in \d+ \w+|at \d{1,2}:\d{2}(?:\s*[ap]m)?))?$", text, re.I)
         if m:
             return "remind", {"text": m.group("text"), "when": m.group("when") or "in 10 minutes"}
+        m = re.search(r"\b(?:set )?(?:a )?timer (?:for )?(\d+)\s*(?:minutes?|mins?|m)?", text, re.I)
+        if m:
+            return "set_timer", {"duration": m.group(1)}
+        m = re.search(r"\b(?:set )?(?:an )?alarm (?:for |at )?(\d{1,2}):?(\d{2})?", text, re.I)
+        if m:
+            alarm_time = f"{m.group(1)}:{m.group(2) or '00'}"
+            return "set_alarm", {"time": alarm_time}
         m = re.search(r"\b(?:note|take a note)[:\s]+(?P<body>.+)", text, re.I)
         if m:
             body = m.group("body")
@@ -147,6 +170,18 @@ class Agent:
             return f"That comes to {result}."
         if name == "remember":
             return f"I'll keep that in mind, {self.title}."
+        if name == "play_pause":
+            return "Toggled the music."
+        if name == "next_track":
+            return "Playing the next track."
+        if name == "previous_track":
+            return "Going back to the previous track."
+        if name == "help":
+            return result
+        if name == "list_commands":
+            return result
+        if name == "list_apps":
+            return result
         return result
 
 
