@@ -1,0 +1,27 @@
+{
+  "name": "JARVIS",
+  "user_title": "sir",
+  "host": "127.0.0.1",
+  "port": 8742,
+  "ollama_host": "http://127.0.0.1:11434",
+  "ollama_model": "Gemma4",
+  "ollama_fallback": [
+    "qwen2.5-coder-3b-q3",
+    "python-ai"
+  ],
+  "whisper_bin": "whisper-cli",
+  "whisper_model": "models/ggml-tiny.en.bin",
+  "ffmpeg_bin": "ffmpeg",
+  "voice": "Daniel",
+  "voice_fallbacks": [
+    "Samantha",
+    "Alex",
+    "Fred"
+  ],
+  "wake_words": [
+    "jarvis",
+    "hey jarvis",
+    "ok jarvis"
+  ],
+  "speak_replies": true
+}

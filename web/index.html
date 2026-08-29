@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>J.A.R.V.I.S.</title>
+  <link rel="stylesheet" href="/assets/styles.css" />
+</head>
+<body>
+  <div class="vignette"></div>
+  <canvas id="grid"></canvas>
+  <header class="top">
+    <div class="brand">
+      <span class="mark">J</span>
+      <div>
+        <div class="title">J.A.R.V.I.S.</div>
+        <div class="sub" id="subtitle">Just A Rather Very Intelligent System</div>
+      </div>
+    </div>
+    <div class="chips">
+      <span class="chip" id="chip-llm">LLM</span>
+      <span class="chip" id="chip-stt">STT</span>
+      <span class="chip" id="chip-tts">TTS</span>
+      <span class="chip" id="chip-ws">LINK</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="hud">
+      <div class="rings">
+        <div class="ring r1"></div>
+        <div class="ring r2"></div>
+        <div class="ring r3"></div>
+        <button id="orb" class="orb" aria-label="Hold to speak">
+          <canvas id="viz" width="280" height="280"></canvas>
+          <span id="orb-label">STANDBY</span>
+        </button>
+      </div>
+      <div class="side">
+        <div class="panel">
+          <h2>Systems</h2>
+          <pre id="sys">awaiting uplink…</pre>
+        </div>
+        <div class="panel tools-panel">
+          <h2>Last action</h2>
+          <div id="tool-log" class="tool-log">idle</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="feed" id="feed"></section>
+  </main>
+
+  <footer>
+    <form id="composer">
+      <input id="input" autocomplete="off" placeholder="Address JARVIS, or hold the orb / spacebar to speak…" />
+      <button type="submit">Send</button>
+      <button type="button" id="listen-toggle">Listen</button>
+    </form>
+    <p class="hint">Offline · local Ollama · whisper.cpp · macOS speech</p>
+  </footer>
+  <audio id="speaker" hidden></audio>
+  <script src="/assets/app.js"></script>
+</body>
+</html>
