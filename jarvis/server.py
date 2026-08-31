@@ -58,6 +58,7 @@ async def status() -> dict[str, Any]:
         "stt": {"available": stt.available, "model": str(stt.model)},
         "tts": {"available": tts.available, "voice": tts.resolve_voice() if tts.available else None},
         "tools": tools.names(),
+        "wake_words": cfg.get("wake_words", []),
     }
 
 
@@ -67,6 +68,17 @@ async def transcribe(file: UploadFile) -> dict[str, str]:
     suffix = Path(file.filename or "clip.webm").suffix or ".webm"
     text = stt.transcribe(data, suffix=suffix)
     return {"text": text}
+
+
+@app.post("/api/wakeword")
+async def wakeword(file: UploadFile) -> dict[str, Any]:
+    data = await file.read()
+    suffix = Path(file.filename or "clip.webm").suffix or ".webm"
+    text = stt.transcribe(data, suffix=suffix)
+    lowered = text.lower()
+    wake = [w.lower() for w in cfg.get("wake_words", [])]
+    matched = any(w in lowered for w in wake)
+    return {"text": text, "matched": matched}
 
 
 @app.websocket("/ws")

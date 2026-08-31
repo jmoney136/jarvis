@@ -14,12 +14,18 @@ const gctx = grid.getContext("2d");
 let ws;
 let streamingEl = null;
 let listening = false;
+let wakeActive = false;
 let recorder = null;
+let wakeRecorder = null;
+let wakeStream = null;
 let chunks = [];
 let autoListen = false;
+let wakeArmed = false;
+let sttAvailable = false;
 let audioCtx;
 let analyser;
 let freq = new Uint8Array(64);
+const WAKE_CHUNK_MS = 3500;
 
 function chip(id, on) {
   const el = document.getElementById(id);
@@ -56,6 +62,7 @@ function connect() {
   ws.onclose = () => {
     chip("chip-ws", false);
     orbLabel.textContent = "RECONNECT";
+    if (wakeActive) stopWakeWord();
     setTimeout(connect, 1200);
   };
   ws.onmessage = (ev) => {
@@ -67,6 +74,7 @@ function connect() {
 function applyStatus(st) {
   chip("chip-llm", st.llm?.available);
   chip("chip-stt", st.stt?.available);
+  sttAvailable = !!st.stt?.available;
   chip("chip-tts", st.tts?.available);
   sys.textContent = [
     `model: ${st.llm?.model || "none"}`,
@@ -74,6 +82,7 @@ function applyStatus(st) {
     `stt: ${st.stt?.available ? "whisper" : "missing model"}`,
     `tts: ${st.tts?.voice || "none"}`,
     `tools: ${st.tools?.length || 0}`,
+    `wake words: ${(st.wake_words || []).join(", ") || "none"}`,
   ].join("\n");
 }
 
@@ -117,6 +126,7 @@ form.addEventListener("submit", (e) => {
 
 async function startListen() {
   if (listening) return;
+  if (wakeActive) stopWakeWord();
   listening = true;
   orb.classList.add("hot");
   orbLabel.textContent = "LISTENING";
@@ -146,6 +156,68 @@ function stopListen() {
   if (recorder && recorder.state === "recording") recorder.stop();
 }
 
+async function startWakeWord() {
+  if (wakeActive || listening) return;
+  if (!sttAvailable) {
+    addMsg("tool", "Wake word requires whisper.cpp STT. Run: python3 -m jarvis setup");
+    return;
+  }
+  wakeActive = true;
+  chip("chip-wake", true);
+  document.getElementById("wake-toggle").textContent = "Armed";
+  orbLabel.textContent = "AWAKE";
+  orb.classList.add("hot");
+  try {
+    wakeStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    setupAnalyser(wakeStream);
+    wakeRecorder = new MediaRecorder(wakeStream);
+    wakeRecorder.ondataavailable = (e) => {
+      if (!wakeActive) return;
+      if (e.data.size < 2000) return;
+      checkWakeWord(e.data);
+    };
+    wakeRecorder.start(WAKE_CHUNK_MS);
+  } catch (err) {
+    wakeActive = false;
+    chip("chip-wake", false);
+    orbLabel.textContent = "STANDBY";
+    orb.classList.remove("hot");
+    addMsg("tool", "Could not access microphone for wake word.");
+  }
+}
+
+async function checkWakeWord(blob) {
+  const formData = new FormData();
+  formData.append("file", blob, "clip.webm");
+  try {
+    const resp = await fetch("/api/wakeword", { method: "POST", body: formData });
+    const result = await resp.json();
+    if (result.matched && !listening) {
+      orbLabel.textContent = "PICKED UP";
+      stopWakeWord(true);
+      document.getElementById("wake-toggle").textContent = "Wake";
+      wakeArmed = false;
+      setTimeout(async () => {
+        await startListen();
+      }, 200);
+    }
+  } catch (_) {}
+}
+
+function stopWakeWord(skipUI = false) {
+  wakeActive = false;
+  if (wakeRecorder && wakeRecorder.state === "recording") wakeRecorder.stop();
+  if (wakeStream) {
+    wakeStream.getTracks().forEach((t) => t.stop());
+    wakeStream = null;
+  }
+  if (!skipUI && !listening) {
+    chip("chip-wake", false);
+    orbLabel.textContent = "STANDBY";
+    orb.classList.remove("hot");
+  }
+}
+
 function setupAnalyser(stream) {
   audioCtx = audioCtx || new AudioContext();
   const src = audioCtx.createMediaStreamSource(stream);
@@ -173,8 +245,22 @@ window.addEventListener("keyup", (e) => {
 document.getElementById("listen-toggle").addEventListener("click", async () => {
   autoListen = !autoListen;
   document.getElementById("listen-toggle").textContent = autoListen ? "Listening" : "Listen";
-  if (autoListen) await startListen();
+  if (autoListen) {
+    if (wakeActive) stopWakeWord();
+    await startListen();
+  }
   else stopListen();
+});
+
+document.getElementById("wake-toggle").addEventListener("click", async () => {
+  if (wakeArmed) {
+    stopWakeWord();
+    wakeArmed = false;
+    document.getElementById("wake-toggle").textContent = "Wake";
+  } else {
+    wakeArmed = true;
+    await startWakeWord();
+  }
 });
 
 function drawViz() {
