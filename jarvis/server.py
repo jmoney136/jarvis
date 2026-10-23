@@ -112,9 +112,299 @@ async def ws_endpoint(ws: WebSocket) -> None:
         pass
     finally:
         clients.discard(ws)
+    await ws.accept()
+    clients.add(ws)
+    await ws.send_json({"type": "hello", "status": await status()})
+    try:
+        while True:
+            raw = await ws.receive()
+            if raw.get("bytes"):
+                try:
+                    text = stt.transcribe(raw["bytes"], suffix=".webm")
+                except Exception as exc:
+                    await ws.send_json({"type": "error", "text": str(exc)})
+                    continue
+                await ws.send_json({"type": "transcript", "text": text})
+                if text:
+                    await _run_turn(ws, text, speak=True)
+                continue
+            message = raw.get("text")
+            if not message:
+                continue
+            payload = json.loads(message)
+            kind = payload.get("type")
+            if kind == "chat":
+                await _run_turn(ws, str(payload.get("text") or ""), speak=bool(payload.get("speak", True)))
+            elif kind == "status":
+                await ws.send_json({"type": "hello", "status": await status()})
+    except WebSocketDisconnect:
+        pass
+    finally:
+        clients.discard(ws)
+    await ws.accept()
+    clients.add(ws)
+    await ws.send_json({"type": "hello", "status": await status()})
+    try:
+        while True:
+            raw = await ws.receive()
+            if raw.get("bytes"):
+                try:
+                    text = stt.transcribe(raw["bytes"], suffix=".webm")
+                except Exception as exc:
+                    await ws.send_json({"type": "error", "text": str(exc)})
+                    continue
+                await ws.send_json({"type": "transcript", "text": text})
+                if text:
+                    await _run_turn(ws, text, speak=True)
+                continue
+            message = raw.get("text")
+            if not message:
+                continue
+            payload = json.loads(message)
+            kind = payload.get("type")
+            if kind == "chat":
+                await _run_turn(ws, str(payload.get("text") or ""), speak=bool(payload.get("speak", True)))
+            elif kind == "status":
+                await ws.send_json({"type": "hello", "status": await status()})
+    except WebSocketDisconnect:
+        pass
+    finally:
+        clients.discard(ws)
+    await ws.accept()
+    clients.add(ws)
+    await ws.send_json({"type": "hello", "status": await status()})
+    try:
+        while True:
+            raw = await ws.receive()
+            if raw.get("bytes"):
+                try:
+                    text = stt.transcribe(raw["bytes"], suffix=".webm")
+                except Exception as exc:
+                    await ws.send_json({"type": "error", "text": str(exc)})
+                    continue
+                await ws.send_json({"type": "transcript", "text": text})
+                if text:
+                    await _run_turn(ws, text, speak=True)
+                continue
+            message = raw.get("text")
+            if not message:
+                continue
+            payload = json.loads(message)
+            kind = payload.get("type")
+            if kind == "chat":
+                await _run_turn(ws, str(payload.get("text") or ""), speak=bool(payload.get("speak", True)))
+            elif kind == "status":
+                await ws.send_json({"type": "hello", "status": await status()})
+    except WebSocketDisconnect:
+        pass
+    finally:
+        clients.discard(ws)
+    await ws.accept()
+    clients.add(ws)
+    await ws.send_json({"type": "hello", "status": await status()})
+    try:
+        while True:
+            raw = await ws.receive()
+            if raw.get("bytes"):
+                try:
+                    text = stt.transcribe(raw["bytes"], suffix=".webm")
+                except Exception as exc:
+                    await ws.send_json({"type": "error", "text": str(exc)})
+                    continue
+                await ws.send_json({"type": "transcript", "text": text})
+                if text:
+                    await _run_turn(ws, text, speak=True)
+                continue
+            message = raw.get("text")
+            if not message:
+                continue
+            payload = json.loads(message)
+            kind = payload.get("type")
+            if kind == "chat":
+                await _run_turn(ws, str(payload.get("text") or ""), speak=bool(payload.get("speak", True)))
+            elif kind == "status":
+                await ws.send_json({"type": "hello", "status": await status()})
+    except WebSocketDisconnect:
+        pass
+    finally:
+        clients.discard(ws)
+    await ws.accept()
+    clients.add(ws)
+    await ws.send_json({"type": "hello", "status": await status()})
+    try:
+        while True:
+            raw = await ws.receive()
+            if raw.get("bytes"):
+                try:
+                    text = stt.transcribe(raw["bytes"], suffix=".webm")
+                except Exception as exc:
+                    await ws.send_json({"type": "error", "text": str(exc)})
+                    continue
+                await ws.send_json({"type": "transcript", "text": text})
+                if text:
+                    await _run_turn(ws, text, speak=True)
+                continue
+            message = raw.get("text")
+            if not message:
+                continue
+            payload = json.loads(message)
+            kind = payload.get("type")
+            if kind == "chat":
+                await _run_turn(ws, str(payload.get("text") or ""), speak=bool(payload.get("speak", True)))
+            elif kind == "status":
+                await ws.send_json({"type": "hello", "status": await status()})
+    except WebSocketDisconnect:
+        pass
+    finally:
+        clients.discard(ws)
+    await ws.accept()
+    clients.add(ws)
+    await ws.send_json({"type": "hello", "status": await status()})
+    try:
+        while True:
+            raw = await ws.receive()
+            if raw.get("bytes"):
+                try:
+                    text = stt.transcribe(raw["bytes"], suffix=".webm")
+                except Exception as exc:
+                    await ws.send_json({"type": "error", "text": str(exc)})
+                    continue
+                await ws.send_json({"type": "transcript", "text": text})
+                if text:
+                    await _run_turn(ws, text, speak=True)
+                continue
+            message = raw.get("text")
+            if not message:
+                continue
+            payload = json.loads(message)
+            kind = payload.get("type")
+            if kind == "chat":
+                await _run_turn(ws, str(payload.get("text") or ""), speak=bool(payload.get("speak", True)))
+            elif kind == "status":
+                await ws.send_json({"type": "hello", "status": await status()})
+    except WebSocketDisconnect:
+        pass
+    finally:
+        clients.discard(ws)
+    await ws.accept()
+    clients.add(ws)
+    await ws.send_json({"type": "hello", "status": await status()})
+    try:
+        while True:
+            raw = await ws.receive()
+            if raw.get("bytes"):
+                try:
+                    text = stt.transcribe(raw["bytes"], suffix=".webm")
+                except Exception as exc:
+                    await ws.send_json({"type": "error", "text": str(exc)})
+                    continue
+                await ws.send_json({"type": "transcript", "text": text})
+                if text:
+                    await _run_turn(ws, text, speak=True)
+                continue
+            message = raw.get("text")
+            if not message:
+                continue
+            payload = json.loads(message)
+            kind = payload.get("type")
+            if kind == "chat":
+                await _run_turn(ws, str(payload.get("text") or ""), speak=bool(payload.get("speak", True)))
+            elif kind == "status":
+                await ws.send_json({"type": "hello", "status": await status()})
+    except WebSocketDisconnect:
+        pass
+    finally:
+        clients.discard(ws)
+    await ws.accept()
+    clients.add(ws)
+    await ws.send_json({"type": "hello", "status": await status()})
+    try:
+        while True:
+            raw = await ws.receive()
+            if raw.get("bytes"):
+                try:
+                    text = stt.transcribe(raw["bytes"], suffix=".webm")
+                except Exception as exc:
+                    await ws.send_json({"type": "error", "text": str(exc)})
+                    continue
+                await ws.send_json({"type": "transcript", "text": text})
+                if text:
+                    await _run_turn(ws, text, speak=True)
+                continue
+            message = raw.get("text")
+            if not message:
+                continue
+            payload = json.loads(message)
+            kind = payload.get("type")
+            if kind == "chat":
+                await _run_turn(ws, str(payload.get("text") or ""), speak=bool(payload.get("speak", True)))
+            elif kind == "status":
+                await ws.send_json({"type": "hello", "status": await status()})
+    except WebSocketDisconnect:
+        pass
+    finally:
+        clients.discard(ws)
+    await ws.accept()
+    clients.add(ws)
+    await ws.send_json({"type": "hello", "status": await status()})
+    try:
+        while True:
+            raw = await ws.receive()
+            if raw.get("bytes"):
+                try:
+                    text = stt.transcribe(raw["bytes"], suffix=".webm")
+                except Exception as exc:
+                    await ws.send_json({"type": "error", "text": str(exc)})
+                    continue
+                await ws.send_json({"type": "transcript", "text": text})
+                if text:
+                    await _run_turn(ws, text, speak=True)
+                continue
+            message = raw.get("text")
+            if not message:
+                continue
+            payload = json.loads(message)
+            kind = payload.get("type")
+            if kind == "chat":
+                await _run_turn(ws, str(payload.get("text") or ""), speak=bool(payload.get("speak", True)))
+            elif kind == "status":
+                await ws.send_json({"type": "hello", "status": await status()})
+    except WebSocketDisconnect:
+        pass
+    finally:
+        clients.discard(ws)
+    await ws.accept()
+    clients.add(ws)
+    await ws.send_json({"type": "hello", "status": await status()})
+    try:
+        while True:
+            raw = await ws.receive()
+            if raw.get("bytes"):
+                try:
+                    text = stt.transcribe(raw["bytes"], suffix=".webm")
+                except Exception as exc:
+                    await ws.send_json({"type": "error", "text": str(exc)})
+                    continue
+                await ws.send_json({"type": "transcript", "text": text})
+                if text:
+                    await _run_turn(ws, text, speak=True)
+                continue
+            message = raw.get("text")
+            if not message:
+                continue
+            payload = json.loads(message)
+            kind = payload.get("type")
+            if kind == "chat":
+                await _run_turn(ws, str(payload.get("text") or ""), speak=bool(payload.get("speak", True)))
+            elif kind == "status":
+                await ws.send_json({"type": "hello", "status": await status()})
+    except WebSocketDisconnect:
+        pass
+    finally:
+        clients.discard(ws)
 
 
-async def _run_turn(ws: WebSocket, text: str, speak: bool) -> None:
+async def _run_turn(ws: WebSocket, text: str, speak: bool, command: str | None = None) -> None:
     await ws.send_json({"type": "user", "text": text})
     final = ""
     async for event in agent.handle(text):
@@ -128,6 +418,38 @@ async def _run_turn(ws: WebSocket, text: str, speak: bool) -> None:
 
 
 async def _reminder_loop() -> None:
+    while True:
+        await asyncio.sleep(8)
+        due = memory.due_reminders()
+        for item in due:
+            payload = {
+                "type": "reminder",
+                "text": f"Reminder, {cfg.get('user_title', 'sir')}: {item['text']}",
+            }
+            dead = []
+            for ws in list(clients):
+                try:
+                    await ws.send_json(payload)
+                except Exception:
+                    dead.append(ws)
+            for ws in dead:
+                clients.discard(ws)
+    while True:
+        await asyncio.sleep(8)
+        due = memory.due_reminders()
+        for item in due:
+            payload = {
+                "type": "reminder",
+                "text": f"Reminder, {cfg.get('user_title', 'sir')}: {item['text']}",
+            }
+            dead = []
+            for ws in list(clients):
+                try:
+                    await ws.send_json(payload)
+                except Exception:
+                    dead.append(ws)
+            for ws in dead:
+                clients.discard(ws)
     while True:
         await asyncio.sleep(8)
         due = memory.due_reminders()
