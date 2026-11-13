@@ -62,7 +62,12 @@ def _parse_when(text: str) -> float:
     if m:
         n = int(m.group(1))
         unit = m.group(2)
-        delta = {"second": timedelta(seconds=n), "minute": timedelta(minutes=n), "hour": timedelta(hours=n), "day": timedelta(days=n)}[unit]
+        delta = {
+            "second": timedelta(seconds=n),
+            "minute": timedelta(minutes=n),
+            "hour": timedelta(hours=n),
+            "day": timedelta(days=n),
+        }[unit]
         return (now + delta).timestamp()
     m = re.search(r"(\d{1,2}):(\d{2})\s*(am|pm)?", raw)
     if m:
@@ -97,6 +102,7 @@ class ToolBelt:
             "list_notes": self.list_notes,
             "remind": self.remind,
             "list_reminders": self.list_reminders,
+            "timer": self.timer,
             "set_volume": self.set_volume,
             "screenshot": self.screenshot,
             "clipboard_get": self.clipboard_get,
@@ -203,6 +209,16 @@ class ToolBelt:
     def list_reminders(self, _args: dict[str, Any]) -> str:
         return self.memory.pending_reminders()
 
+    def timer(self, args: dict[str, Any]) -> str:
+        text = str(args.get("text") or "Timer")
+        when = str(args.get("when") or "in 10 minutes")
+        if not text:
+            return "Set a timer for what?"
+        due = _parse_when(when)
+        item = self.memory.add_timer(text, due)
+        when_s = time.strftime("%H:%M", time.localtime(due))
+        return f"Timer set for {when_s}: {text}"
+
     def set_volume(self, args: dict[str, Any]) -> str:
         pct = int(args.get("percent") if args.get("percent") is not None else args.get("level") or 50)
         pct = max(0, min(100, pct))
@@ -225,7 +241,7 @@ class ToolBelt:
 
     def calculator(self, args: dict[str, Any]) -> str:
         expr = str(args.get("expr") or args.get("expression") or "")
-        cleaned = re.sub(r"[^0-9+\-*/().% ]", "", expr)
+        cleaned = re.sub(r"[^0-9+\\-*/().% ]", "", expr)
         if not cleaned:
             return "Give me an expression."
         value = _safe_eval(cleaned)

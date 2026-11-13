@@ -9,16 +9,16 @@ from jarvis.llm import SYSTEM_PROMPT, OllamaClient
 from jarvis.memory import Memory
 from jarvis.tools import ToolBelt
 
-TOOL_RE = re.compile(r'<tool\s+name="([a-zA-Z0-9_]+)"\s*>(.*?)</tool>', re.S)
+TOOL_RE = re.compile(r"<tool\s+name=\"([a-zA-Z0-9_]+)\"\s*>(.*?)</tool>", re.S)
 INTENT_PATTERNS: list[tuple[str, re.Pattern[str], dict[str, Any] | None]] = [
-    ("time_now", re.compile(r"\b(what(?:'s| is) the time|what time is it|current time|date today)\b", re.I), {}),
-    ("system_status", re.compile(r"\b(system status|how(?:'s| is) the (?:system|machine)|cpu|battery|diagnostics)\b", re.I), {}),
+    ("time_now", re.compile(r"\b(what('s| is) the time|what time is it|current time|date today)\b", re.I), {}),
+    ("system_status", re.compile(r"\b(system status|how('s| is) the (?:system|machine)|cpu|battery|diagnostics)\b", re.I), {}),
     ("play_pause", re.compile(r"\b(play|pause|toggle)\b.*\b(music|song|track)\b|\b(play|pause) music\b", re.I), {}),
     ("lock_screen", re.compile(r"\b(lock (?:the )?screen|lock the mac)\b", re.I), {}),
     ("screenshot", re.compile(r"\b(screenshot|capture (?:the )?screen)\b", re.I), {}),
     ("list_notes", re.compile(r"\b(list|show) notes\b", re.I), {}),
     ("list_reminders", re.compile(r"\b(list|show) reminders\b", re.I), {}),
-    ("clipboard_get", re.compile(r"\b(what(?:'s| is) on (?:the )?clipboard|read clipboard)\b", re.I), {}),
+    ("clipboard_get", re.compile(r"\b(what('s| is) on (?:the )?clipboard|read clipboard)\b", re.I), {}),
 ]
 
 
@@ -56,20 +56,20 @@ class Agent:
         m = re.search(r"\b(?:what do you remember|recall)(?: about (?P<q>.+))?", text, re.I)
         if m:
             return "recall", {"query": m.group("q") or ""}
-        m = re.search(r"\bremind me (?:to )?(?P<text>.+?)(?: (?P<when>in \d+ \w+|at \d{1,2}:\d{2}(?:\s*[ap]m)?))?$", text, re.I)
+        m = re.search(r"\bremind me (?:to )?(?P<text>.+?)(?: (?P<when>in \d+ \w+|at \d{1,2}:\d{2}(?:\s*[ap]m)?)?)$", text, re.I)
         if m:
             return "remind", {"text": m.group("text"), "when": m.group("when") or "in 10 minutes"}
-        m = re.search(r"\b(?:note|take a note)[:\s]+(?P<body>.+)", text, re.I)
+        m = re.search(r"\b(?:note|take a note)[:\\s]+(?P<body>.+)", text, re.I)
         if m:
             body = m.group("body")
             return "add_note", {"title": body[:40], "body": body}
-        m = re.search(r"\b(?:search files|find file|find files) (?:for )?(?P<q>.+)", text, re.I)
+        m = re.search(r"\b(search files|find file|find files) (?:for )?(?P<q>.+)", text, re.I)
         if m:
             return "search_files", {"query": m.group("q")}
-        m = re.search(r"^(?:calculate|what(?:'s| is)|compute)\s+([0-9+\-*/().% ]+)$", text, re.I)
+        m = re.search(r"^(?:calculate|what('s| is)|compute)\s+([0-9+\\-*/().% ]+)$", text, re.I)
         if m:
             return "calculator", {"expr": m.group(1)}
-        if re.fullmatch(r"[0-9+\-*/().% ]+", text) and any(c in text for c in "+-*/"):
+        if re.fullmatch(r"[0-9+\\-*/().% ]+", text) and any(c in text for c in "+-*/"):
             return "calculator", {"expr": text}
         for name, pat, args in INTENT_PATTERNS:
             if pat.search(text):
@@ -97,7 +97,7 @@ class Agent:
         if not await self.llm.ensure():
             spoken = (
                 f"The local language model is offline, {self.title}. "
-                "I can still open apps, take notes, set reminders, search files, and run diagnostics. "
+                f"I can still open apps, take notes, set reminders, search files, and run diagnostics. "
                 f"{self.llm.last_error}".strip()
             )
             yield {"type": "assistant", "text": spoken}

@@ -67,6 +67,21 @@ class Memory:
         self.save()
         return item
 
+    def add_timer(self, text: str, due_ts: float) -> dict[str, Any]:
+        item = {"id": uuid.uuid4().hex[:8], "text": text.strip(), "due": due_ts, "done": False}
+        self.data["timers"].append(item)
+        self.save()
+        return item
+
+    def due_timers(self) -> list[dict[str, Any]]:
+        now = time.time()
+        due = [r for r in self.data.get("timers", []) if not r.get("done") and r.get("due", 0) <= now]
+        for r in due:
+            r["done"] = True
+        if due:
+            self.save()
+        return due
+
     def due_reminders(self) -> list[dict[str, Any]]:
         now = time.time()
         due = [r for r in self.data["reminders"] if not r.get("done") and r.get("due", 0) <= now]
