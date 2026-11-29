@@ -26,8 +26,13 @@ Available tools:
 - recall {{"query": "optional"}}
 - add_note {{"title": "...", "body": "..."}}
 - list_notes {{}}
+- add_task {{"text": "prepare the quarterly report"}}
+- list_tasks {{}}
+- complete_task {{"query": "quarterly report or task ID"}}
 - remind {{"text": "...", "when": "in 20 minutes"}}
 - list_reminders {{}}
+- timer {{"text": "check the oven", "when": "in 10 minutes"}}
+- list_timers {{}}
 - set_volume {{"percent": 40}}
 - screenshot {{}}
 - clipboard_get {{}}
@@ -38,6 +43,9 @@ Available tools:
 - run_shortcut {{"name": "optional shortcut name"}}
 
 After a tool result arrives, give a short spoken-style answer. If no tool is needed, answer directly.
+Save requested to-dos with add_task, show them with list_tasks, and mark them complete with complete_task.
+Tasks are stored locally even when Apple Reminders synchronization fails.
+Use timer for countdowns and list_timers to report active timers.
 Do not invent tool results. If something failed, say so plainly.
 """
 

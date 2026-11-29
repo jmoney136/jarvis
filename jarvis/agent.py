@@ -59,17 +59,48 @@ class Agent:
         m = re.search(r"\bremind me (?:to )?(?P<text>.+?)(?: (?P<when>in \d+ \w+|at \d{1,2}:\d{2}(?:\s*[ap]m)?)?)$", text, re.I)
         if m:
             return "remind", {"text": m.group("text"), "when": m.group("when") or "in 10 minutes"}
-        m = re.search(r"\b(?:note|take a note)[:\\s]+(?P<body>.+)", text, re.I)
+        m = re.search(
+            r"\b(?:set|start|create)\s+(?:a\s+)?timer\s+(?:for|in)\s+"
+            r"(?P<duration>\d+\s*(?:seconds?|minutes?|hours?|days?))"
+            r"(?:\s+(?:to|for)\s+(?P<text>[^,.!?]+))?",
+            text,
+            re.I,
+        )
+        if m:
+            duration = " ".join(m.group("duration").split())
+            task = (m.group("text") or "Timer").strip()
+            return "timer", {"text": task, "when": f"in {duration}"}
+        m = re.search(
+            r"\b(?:add|create|save)\s+(?:a\s+)?(?:task|to-?do)(?:\s+(?:to|for))?[:\s]+(?P<text>.+)",
+            text,
+            re.I,
+        )
+        if m:
+            return "add_task", {"text": m.group("text").strip()}
+        m = re.search(r"\b(?:list|show|what are my)\s+(?:my\s+)?(?:tasks|to-?dos)\b", text, re.I)
+        if m:
+            return "list_tasks", {}
+        m = re.search(r"\b(?:list|show)\s+(?:my\s+)?timers\b", text, re.I)
+        if m:
+            return "list_timers", {}
+        m = re.search(
+            r"\b(?:complete|finish|mark)\s+(?:the\s+)?(?:task\s+)?(?P<query>.+?)(?:\s+(?:as\s+)?done)?$",
+            text,
+            re.I,
+        )
+        if m:
+            return "complete_task", {"query": m.group("query").strip()}
+        m = re.search(r"\b(?:note|take a note)[:\s]+(?P<body>.+)", text, re.I)
         if m:
             body = m.group("body")
             return "add_note", {"title": body[:40], "body": body}
         m = re.search(r"\b(search files|find file|find files) (?:for )?(?P<q>.+)", text, re.I)
         if m:
             return "search_files", {"query": m.group("q")}
-        m = re.search(r"^(?:calculate|what('s| is)|compute)\s+([0-9+\\-*/().% ]+)$", text, re.I)
+        m = re.search(r"^(?:calculate|what(?:'s| is)|compute)\s+([0-9+*/().% -]+)$", text, re.I)
         if m:
             return "calculator", {"expr": m.group(1)}
-        if re.fullmatch(r"[0-9+\\-*/().% ]+", text) and any(c in text for c in "+-*/"):
+        if re.fullmatch(r"[0-9+*/().% -]+", text) and any(c in text for c in "+-*/"):
             return "calculator", {"expr": text}
         for name, pat, args in INTENT_PATTERNS:
             if pat.search(text):

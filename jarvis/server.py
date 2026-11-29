@@ -130,17 +130,28 @@ async def _run_turn(ws: WebSocket, text: str, speak: bool, command: str | None =
 async def _reminder_loop() -> None:
     while True:
         await asyncio.sleep(8)
-        due = memory.due_reminders()
-        for item in due:
-            payload = {
-                "type": "reminder",
-                "text": f"Reminder, {cfg.get('user_title', 'sir')}: {item['text']}",
-            }
-            dead = []
-            for ws in list(clients):
-                try:
-                    await ws.send_json(payload)
-                except Exception:
-                    dead.append(ws)
-            for ws in dead:
-                clients.discard(ws)
+        for item in memory.due_reminders():
+            await _notify_clients(
+                {
+                    "type": "reminder",
+                    "text": f"Reminder, {cfg.get('user_title', 'sir')}: {item['text']}",
+                }
+            )
+        for item in memory.due_timers():
+            await _notify_clients(
+                {
+                    "type": "reminder",
+                    "text": f"Timer finished, {cfg.get('user_title', 'sir')}: {item['text']}",
+                }
+            )
+
+
+async def _notify_clients(payload: dict[str, str]) -> None:
+    dead = []
+    for ws in list(clients):
+        try:
+            await ws.send_json(payload)
+        except Exception:
+            dead.append(ws)
+    for ws in dead:
+        clients.discard(ws)

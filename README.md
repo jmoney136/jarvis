@@ -7,7 +7,8 @@ A local Iron Man–style assistant for this Mac. Conversation runs through **Oll
 - Talk in the HUD (text or hold the orb / spacebar to speak)
 - Open apps and home-folder paths
 - Search files with Spotlight (`mdfind`)
-- Remember facts, take notes, set reminders
+- Remember facts, take notes, manage a locally saved task list, and set reminders
+- Sync tasks with the macOS Reminders app (grant automation permission when prompted)
 - System diagnostics, volume, screenshots, clipboard, calculator
 - Play/pause Music, lock the screen
 
@@ -15,6 +16,7 @@ A local Iron Man–style assistant for this Mac. Conversation runs through **Oll
 
 ```bash
 cd ~/Desktop/jarvis
+brew install whisper.cpp ffmpeg
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
@@ -24,7 +26,8 @@ python3 -m jarvis
 
 Then open [http://127.0.0.1:8742](http://127.0.0.1:8742).
 
-You already have local models (`Gemma4`, `qwen2.5-coder-3b-q3`). The first `setup` download is the only network step; after that it stays offline.
+You already have local models (`Gemma4`, `qwen2.5-coder-3b-q3`). After Homebrew dependencies and the Whisper model are installed, JARVIS runs locally.
+Tasks are persisted in `data/memory.json`; if Reminders automation is unavailable, JARVIS keeps the local copy and reports the sync error.
 
 ## Config
 

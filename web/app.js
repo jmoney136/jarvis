@@ -6,6 +6,7 @@ const orbLabel = document.getElementById("orb-label");
 const sys = document.getElementById("sys");
 const toolLog = document.getElementById("tool-log");
 const speaker = document.getElementById("speaker");
+const micStatus = document.getElementById("mic-status");
 const viz = document.getElementById("viz");
 const vctx = viz.getContext("2d");
 const grid = document.getElementById("grid");
@@ -26,6 +27,7 @@ let audioCtx;
 let analyser;
 let freq = new Uint8Array(64);
 const WAKE_CHUNK_MS = 3500;
+const BUILT_IN_MIC = /(?:built[- ]?in|internal|macbook|imac).*(?:microphone|mic)|(?:microphone|mic).*(?:built[- ]?in|internal)/i;
 
 function chip(id, on) {
   const el = document.getElementById(id);
@@ -89,7 +91,6 @@ function applyStatus(st) {
 function handle(msg) {
   if (msg.type === "hello") applyStatus(msg.status);
   if (msg.type === "user") addMsg("user", msg.text);
-  if (msg.type === "transcript") addMsg("user", msg.text);
   if (msg.type === "assistant") {
     streamingEl = null;
     addMsg("jarvis", msg.text);
@@ -124,13 +125,44 @@ form.addEventListener("submit", (e) => {
   input.value = "";
 });
 
+async function getBuiltInMicStream() {
+  let devices = await navigator.mediaDevices.enumerateDevices();
+  let inputs = devices.filter((device) => device.kind === "audioinput");
+  if (!inputs.some((device) => device.label)) {
+    const permissionStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    permissionStream.getTracks().forEach((track) => track.stop());
+    devices = await navigator.mediaDevices.enumerateDevices();
+    inputs = devices.filter((device) => device.kind === "audioinput");
+  }
+
+  const mic = inputs.find((device) => BUILT_IN_MIC.test(device.label));
+  if (!mic) {
+    throw new Error("Could not identify the built-in Mac microphone. Check microphone permission and macOS sound settings.");
+  }
+
+  micStatus.textContent = `Microphone: ${mic.label}`;
+  return navigator.mediaDevices.getUserMedia({
+    audio: { deviceId: { exact: mic.deviceId } },
+  });
+}
+
 async function startListen() {
   if (listening) return;
   if (wakeActive) stopWakeWord();
   listening = true;
   orb.classList.add("hot");
   orbLabel.textContent = "LISTENING";
-  const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  let stream;
+  try {
+    stream = await getBuiltInMicStream();
+  } catch (err) {
+    listening = false;
+    orb.classList.remove("hot");
+    orbLabel.textContent = "ONLINE";
+    micStatus.textContent = "Built-in Mac microphone unavailable";
+    addMsg("tool", `Could not open the built-in Mac microphone: ${err.message || err}`);
+    return;
+  }
   setupAnalyser(stream);
   chunks = [];
   recorder = new MediaRecorder(stream);
@@ -168,7 +200,7 @@ async function startWakeWord() {
   orbLabel.textContent = "AWAKE";
   orb.classList.add("hot");
   try {
-    wakeStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    wakeStream = await getBuiltInMicStream();
     setupAnalyser(wakeStream);
     wakeRecorder = new MediaRecorder(wakeStream);
     wakeRecorder.ondataavailable = (e) => {
@@ -182,7 +214,7 @@ async function startWakeWord() {
     chip("chip-wake", false);
     orbLabel.textContent = "STANDBY";
     orb.classList.remove("hot");
-    addMsg("tool", "Could not access microphone for wake word.");
+    addMsg("tool", `Could not access the built-in Mac microphone for wake word: ${err.message || err}`);
   }
 }
 
