@@ -42,7 +42,7 @@ class Agent:
         m = re.search(r"\bopen (?:app |application )?(?P<name>.+)$", low)
         if m and "open path" not in low:
             name = m.group("name").strip(" .")
-            if name:
+            if name and not name.startswith(("~", "/", ".")):
                 return "open_app", {"name": name.title() if len(name) < 4 else name}
         m = re.search(r"\b(?:open|show) (?:folder |file )?(?P<path>~?/[\w./ -]+)", text)
         if m:
@@ -50,15 +50,19 @@ class Agent:
         m = re.search(r"\b(?:set )?(?:the )?volume (?:to )?(\d{1,3})", low)
         if m:
             return "set_volume", {"percent": int(m.group(1))}
-        m = re.search(r"\bremember (?:that )?(?P<fact>.+)", text, re.I)
-        if m:
-            return "remember", {"fact": m.group("fact")}
         m = re.search(r"\b(?:what do you remember|recall)(?: about (?P<q>.+))?", text, re.I)
         if m:
             return "recall", {"query": m.group("q") or ""}
-        m = re.search(r"\bremind me (?:to )?(?P<text>.+?)(?: (?P<when>in \d+ \w+|at \d{1,2}:\d{2}(?:\s*[ap]m)?)?)$", text, re.I)
+        m = re.search(r"^\s*(?:please\s+)?remember (?:that )?(?P<fact>.+)", text, re.I)
         if m:
-            return "remind", {"text": m.group("text"), "when": m.group("when") or "in 10 minutes"}
+            return "remember", {"fact": m.group("fact")}
+        m = re.search(
+            r"\bremind me (?:to |that )?(?P<text>.+?)(?:\s+(?P<when>in \d+\s+\w+|at \d{1,2}:\d{2}(?:\s*[ap]m)?))?\s*$",
+            text,
+            re.I,
+        )
+        if m:
+            return "add_reminder", {"text": m.group("text"), "when": m.group("when") or "in 10 minutes"}
         m = re.search(
             r"\b(?:set|start|create)\s+(?:a\s+)?timer\s+(?:for|in)\s+"
             r"(?P<duration>\d+\s*(?:seconds?|minutes?|hours?|days?))"

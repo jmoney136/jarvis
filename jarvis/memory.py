@@ -18,8 +18,8 @@ class Memory:
     def _load(self) -> dict[str, Any]:
         if self.path.exists():
             data = json.loads(self.path.read_text())
-            data.setdefault("tasks", [])
-            data.setdefault("timers", [])
+            for key in ("facts", "notes", "reminders", "history", "tasks", "timers"):
+                data.setdefault(key, [])
             return data
         return {"facts": [], "notes": [], "reminders": [], "history": [], "tasks": [], "timers": []}
 
@@ -122,34 +122,9 @@ class Memory:
                 return
         raise ValueError(f"Task not found: {task_id}")
 
-    def add_reminder(self, text: str, due_ts: float) -> str:
-        if shutil.which("osascript") is None:
-            raise RuntimeError("osascript is unavailable")
-
-        script = """
-        on run argv
-            set taskName to item 1 of argv
-            tell application "Reminders"
-                set newReminder to make new reminder at end of (default list) with properties {name: taskName}
-                return id of newReminder
-            end tell
-        end run
-        """
-
-        result = subprocess.run(
-            ["osascript", "-e", script, text],
-            capture_output=True,
-            text=True,
-            timeout=15,
-            check=True,
-        )
-        reminder_id = result.stdout.strip()
-
-        if not reminder_id:
-            raise RuntimeError("Reminders did not return an ID for the new task")
-        return reminder_id
+    def add_reminder(self, text: str, due_ts: float) -> dict[str, Any]:
         item = {"id": uuid.uuid4().hex[:8], "text": text.strip(), "due": due_ts, "done": False}
-        self.data["reminders"].append(item)
+        self.data.setdefault("reminders", []).append(item)
         self.save()
         return item
 

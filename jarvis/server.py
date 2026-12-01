@@ -10,6 +10,7 @@ from typing import Any
 from fastapi import FastAPI, UploadFile, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
+from starlette.websockets import WebSocketDisconnected
 
 from jarvis.agent import Agent
 from jarvis.config import WEB_DIR, load
@@ -89,6 +90,8 @@ async def ws_endpoint(ws: WebSocket) -> None:
     try:
         while True:
             raw = await ws.receive()
+            if raw.get("type") == "websocket.disconnect":
+                break
             if raw.get("bytes"):
                 try:
                     text = stt.transcribe(raw["bytes"], suffix=".webm")
@@ -108,7 +111,7 @@ async def ws_endpoint(ws: WebSocket) -> None:
                 await _run_turn(ws, str(payload.get("text") or ""), speak=bool(payload.get("speak", True)))
             elif kind == "status":
                 await ws.send_json({"type": "hello", "status": await status()})
-    except WebSocketDisconnect:
+    except (WebSocketDisconnect, WebSocketDisconnected):
         pass
     finally:
         clients.discard(ws)
